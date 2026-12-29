@@ -12,7 +12,7 @@
         {"name": "Eva", "qualifications": []}
     ],
     "rules": [
-        {"type": "max_per_day", "count": 1},
+        {"type": "max_shifts", "count": 1, "per": "day"},
         {"type": "no_day_after_night"},
         {"type": "unavailable", "doctor": "Adam", "weekdays": ["Mon", "Wed"]},
         {"type": "unavailable", "doctor": "Barbora", "weekdays": ["Sat", "Sun"]},
