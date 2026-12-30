@@ -1,0 +1,15 @@
+{
+    "days": 2,
+    "demand": {
+        "weekday": {"day": 1, "night": 1},
+        "weekend": {"day": 1, "night": 1}
+    },
+    "doctors": [
+        {"name": "Adam", "qualifications": []},
+        {"name": "Barbora", "qualifications": []}
+    ],
+    "rules": [
+        {"type": "max_shifts", "count": 1, "per": "day"}
+    ],
+    "run": {"processes": 2, "mode": "all", "limit": 10, "timeout": 60}
+}

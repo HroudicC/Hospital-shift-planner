@@ -1,0 +1,28 @@
+{
+    "days": 7,
+    "demand": {
+        "weekday": {"day": 2, "night": 2},
+        "weekend": {"day": 2, "night": 2}
+    },
+    "doctors": [
+        {"name": "Adam", "qualifications": ["surgery"]},
+        {"name": "Barbora", "qualifications": ["surgery"]},
+        {"name": "Cyril", "qualifications": ["surgery"]},
+        {"name": "David", "qualifications": []},
+        {"name": "Eva", "qualifications": []},
+        {"name": "Filip", "qualifications": []},
+        {"name": "Gabriela", "qualifications": ["surgery", "intensive_care"]},
+        {"name": "Hana", "qualifications": ["anesthesiology"]}
+    ],
+    "rules": [
+        {"type": "max_shifts", "count": 1, "per": "day"},
+        {"type": "qualification", "qualification": "surgery", "count": 1},
+        {"type": "only_with", "doctor": "David", "group": ["Adam", "Gabriela"]},
+        {"type": "not_together", "group": ["Barbora", "Cyril"]},
+        {"type": "unavailable", "doctor": "Eva", "weekdays": ["Tue", "Thu"]},
+        {"type": "unavailable", "doctor": "Filip", "weekdays": ["Sat", "Sun"]},
+        {"type": "max_in_row", "doctor": "Gabriela", "shifts": ["night"], "count": 1},
+        {"type": "unavailable", "doctor": "Hana", "shifts": ["night"]}
+    ],
+    "run": {"processes": 4, "mode": "limit", "limit": 10, "timeout": 60}
+}

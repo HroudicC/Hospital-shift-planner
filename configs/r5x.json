@@ -1,0 +1,23 @@
+{
+    "days": 7,
+    "demand": {
+        "weekday": {"day": 2, "night": 2},
+        "weekend": {"day": 2, "night": 2}
+    },
+    "doctors": [
+        {"name": "Adam", "qualifications": []},
+        {"name": "Barbora", "qualifications": []},
+        {"name": "Cyril", "qualifications": []},
+        {"name": "David", "qualifications": []},
+        {"name": "Eva", "qualifications": []},
+        {"name": "Filip", "qualifications": []}
+    ],
+    "rules": [
+        {"type": "max_shifts", "count": 1, "per": "day"},
+        {"type": "unavailable", "doctor": "Adam", "weekdays": ["Fri"]},
+        {"type": "unavailable", "doctor": "Barbora", "weekdays": ["Fri"]},
+        {"type": "unavailable", "doctor": "Cyril", "weekdays": ["Fri"]},
+        {"type": "unavailable", "doctor": "David", "weekdays": ["Fri"]}
+    ],
+    "run": {"processes": 4, "mode": "limit", "limit": 1, "timeout": 60}
+}

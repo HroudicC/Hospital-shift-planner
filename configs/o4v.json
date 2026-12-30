@@ -1,0 +1,30 @@
+{
+    "days": 28,
+    "demand": {
+        "weekday": {"day": 3, "night": 2},
+        "weekend": {"day": 2, "night": 2}
+    },
+    "doctors": [
+        {"name": "Adam", "qualifications": []},
+        {"name": "Barbora", "qualifications": []},
+        {"name": "Cyril", "qualifications": []},
+        {"name": "David", "qualifications": []},
+        {"name": "Eva", "qualifications": []},
+        {"name": "Filip", "qualifications": []},
+        {"name": "Gabriela", "qualifications": []},
+        {"name": "Hana", "qualifications": []},
+        {"name": "Ivan", "qualifications": []},
+        {"name": "Jana", "qualifications": []}
+    ],
+    "rules": [
+        {"type": "max_shifts", "count": 1, "per": "day"},
+        {"type": "unavailable", "doctor": "Adam", "weeks": [2]},
+        {"type": "unavailable", "doctor": "Barbora", "weekdays": ["Mon"], "weeks": [1, 2, 3]},
+        {"type": "unavailable", "doctor": "Cyril", "shifts": ["night"], "weeks": [1, 2]},
+        {"type": "max_shifts", "doctor": "David", "count": 8},
+        {"type": "not_together", "group": ["Eva", "Filip"], "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"]},
+        {"type": "max_in_row", "doctor": "Gabriela", "count": 3},
+        {"type": "min_shifts", "doctor": "Hana", "shifts": ["day"], "count": 1, "per": "week"}
+    ],
+    "run": {"processes": 4, "mode": "limit", "limit": 1, "timeout": 60}
+}
