@@ -28,3 +28,15 @@ class Solver:
         for team in self.teams[number]:
             if all(rule.allows(schedule, number, team) for rule in self.history_rules):
                 yield from self.search(schedule + [team], length)
+
+
+# najde den, ktery nejde obsadit ani sam o sobe (0 = prvni pondeli), jinak vrati None
+def find_impossible_day(config):
+    # minimum smen se neda posoudit z jednoho dne, proto se tu vynecha
+    rules = [rule for rule in config["rules"] if rule["type"] != "min_shifts"]
+    solver = Solver({**config, "rules": rules})
+    for day in range(config["days"]):
+        empty_schedule = [()] * (day * 2)   # predchozi dny bez lekaru
+        if next(solver.search(empty_schedule, day * 2 + 2), None) is None:
+            return day
+    return None
