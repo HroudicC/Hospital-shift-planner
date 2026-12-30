@@ -1,5 +1,7 @@
 import multiprocessing
+import os
 import queue
+import signal
 import threading
 import time
 
@@ -12,8 +14,16 @@ class SearchStopped(Exception):
     pass
 
 
+# kdyz nekdo nasilim zavre hlavni program, vypocetni proces skonci taky
+def watch_parent():
+    multiprocessing.parent_process().join()
+    os._exit(1)
+
+
 # tohle bezi v kazdem vypocetnim procesu
-def work(index, config, tasks, results, counts, resume_event, stop_event):
+def work(index, config, tasks, results, counts, parts_done, resume_event, stop_event):
+    signal.signal(signal.SIGINT, signal.SIG_IGN)   # Ctrl+C resi jen hlavni proces
+    threading.Thread(target=watch_parent, daemon=True).start()
 
     def checkpoint():
         resume_event.wait()   # pri pauze tady proces spi
@@ -34,14 +44,18 @@ def work(index, config, tasks, results, counts, resume_event, stop_event):
                     counts[index] += 1
                     if counts[index] <= saved:
                         results.put(schedule)
+                    if run["mode"] == "limit" and counts[index] == saved:
+                        return   # cely limit nasel sam, vic uz neni potreba
+            parts_done[index] += 1
     except SearchStopped:
         pass
 
 
 class SearchManager:
 
-    def __init__(self, config):
+    def __init__(self, config, on_end=None):
         self.config = config
+        self.on_end = on_end   # funkce, ktera se zavola po skonceni hledani
         self.state = "ready"
         self.schedules = []
         self.workers = []
@@ -72,8 +86,11 @@ class SearchManager:
         self.stop_event = multiprocessing.Event()
         # kazdy proces zapisuje jen do sve bunky, proto neni potreba zamek
         self.counts = multiprocessing.Array("q", self.process_count, lock=False)
+        self.parts_done = multiprocessing.Array("i", self.process_count, lock=False)
 
-        for part in self.split_work():
+        parts = self.split_work()
+        self.part_count = len(parts)
+        for part in parts:
             self.tasks.put(part)
         for _ in range(self.process_count):
             self.tasks.put(None)   # pro kazdy proces jedna znacka konce
@@ -83,7 +100,7 @@ class SearchManager:
             worker = multiprocessing.Process(
                 target=work, daemon=True,
                 args=(index, self.config, self.tasks, self.results, self.counts,
-                      self.resume_event, self.stop_event))
+                      self.parts_done, self.resume_event, self.stop_event))
             worker.start()
             self.workers.append(worker)
 
@@ -147,6 +164,8 @@ class SearchManager:
                 if not working:   # procesy skoncily a fronta je prazdna
                     break
         self.finish("finished")
+        if self.on_end:
+            self.on_end()
 
     def check_end(self):
         run = self.config["run"]
@@ -156,6 +175,13 @@ class SearchManager:
             self.finish("limit")
         elif run["mode"] == "timeout" and self.elapsed() >= run["timeout"]:
             self.finish("timeout")
+
+    # co prave dela jeden proces
+    def activity(self, index):
+        worker = self.workers[index]
+        if worker.is_alive():
+            return "spi" if self.state == "paused" else "hleda"
+        return "skoncil" if worker.exitcode == 0 else "spadl nebo byl ukoncen"
 
     def wait(self):
         self.collector.join()

@@ -46,7 +46,7 @@ def validate(config):
 
 def load_config(path):
     try:
-        with open(path, "r", encoding="utf-8") as file:
+        with open(path, "r", encoding="utf-8-sig") as file:
             config = json.load(file)
     except FileNotFoundError:
         raise ConfigError(f"Soubor {path} neexistuje")
