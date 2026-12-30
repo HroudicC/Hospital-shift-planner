@@ -5,7 +5,9 @@ from rules import SHIFTS, create_rules
 
 class Solver:
 
-    def __init__(self, config):
+    def __init__(self, config, checkpoint=None):
+        self.checkpoint = checkpoint   # funkce, kterou hledani obcas zavola (pauza, konec)
+        self.steps = 0
         rules = create_rules(config)
         simple_rules = [rule for rule in rules if not rule.uses_history]
         self.history_rules = [rule for rule in rules if rule.uses_history]
@@ -21,6 +23,9 @@ class Solver:
                                if all(rule.allows([], number, team) for rule in simple_rules)])
 
     def search(self, schedule, length):
+        self.steps += 1
+        if self.checkpoint and self.steps % 100 == 0:
+            self.checkpoint()
         number = len(schedule)
         if number == length:
             yield schedule
@@ -28,7 +33,6 @@ class Solver:
         for team in self.teams[number]:
             if all(rule.allows(schedule, number, team) for rule in self.history_rules):
                 yield from self.search(schedule + [team], length)
-
 
 # najde den, ktery nejde obsadit ani sam o sobe (0 = prvni pondeli), jinak vrati None
 def find_impossible_day(config):
